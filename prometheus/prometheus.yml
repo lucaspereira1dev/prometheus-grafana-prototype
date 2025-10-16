@@ -1,0 +1,22 @@
+global:
+  scrape_interval: 15s # A cada 15 segundos, o Prometheus vai buscar as métricas
+
+scrape_configs:
+  # Job para monitorar o próprio Prometheus
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Job para monitorar nossa aplicação Flask
+  - job_name: 'flask-app'
+    static_configs:
+      # O alvo 'app:5000' usa o nome do serviço definido no docker-compose.yml
+      - targets: ['app:4000']
+        labels:
+          instance: 'flask-app-1'
+
+  # Job para monitorar as métricas do host (CPU, memória) via Node Exporter
+  - job_name: 'node-exporter'
+    static_configs:
+      # O alvo 'node-exporter:9100' também usa o nome do serviço do docker-compose
+      - targets: ['node-exporter:9100']
